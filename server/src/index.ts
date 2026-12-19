@@ -798,6 +798,15 @@ app.get('/api/admin/analytics', requireAuth, (req, res) => {
   });
 });
 
+// Serve built frontend if present (useful for single-container Docker / Render deployment)
+const CLIENT_DIST = path.join(__dirname, '..', '..', 'client', 'dist');
+if (fs.existsSync(CLIENT_DIST)) {
+  app.use(express.static(CLIENT_DIST));
+  app.get('/{*splat}', (_req, res) => {
+    res.sendFile(path.join(CLIENT_DIST, 'index.html'));
+  });
+}
+
 app.listen(PORT, () => {
   console.log(`Cafe Culture API running on http://localhost:${PORT}`);
 });
