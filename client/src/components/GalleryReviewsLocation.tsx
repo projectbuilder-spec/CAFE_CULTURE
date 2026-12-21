@@ -30,8 +30,8 @@ export const GalleryReviewsLocation: React.FC<Props> = ({ reviews, settings }) =
   const whatsappNumber = settings.whatsapp_number || '919845940640';
   const openingHours =
     lang === 'kn'
-      ? settings.opening_hours_kn || 'ಪ್ರತಿದಿನ: ಬೆಳಿಗ್ಗೆ 11:00 – ರಾತ್ರಿ 10:30'
-      : settings.opening_hours_en || 'Daily: 11:00 AM – 10:30 PM';
+      ? settings.opening_hours_kn || 'ಪ್ರತಿದಿನ: ಬೆಳಿಗ್ಗೆ 11:00 – ರಾತ್ರಿ 9:00'
+      : settings.opening_hours_en || 'Daily: 11:00 AM – 9:00 PM';
 
   const mapsQuery = encodeURIComponent(
     'Cafe Culture Bites n Brews, 60 Feet APMC Road, Behind Shivalaya, Vinoba Nagara, Shivamogga, Karnataka 577204'

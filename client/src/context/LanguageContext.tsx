@@ -11,19 +11,15 @@ interface LanguageContextValue {
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [lang, setLangState] = useState<Language>(() => {
-    const saved = localStorage.getItem('cafe_culture_lang');
-    return saved === 'kn' ? 'kn' : 'en';
-  });
+  const [lang] = useState<Language>('en');
 
-  const setLang = (l: Language) => {
-    setLangState(l);
-    localStorage.setItem('cafe_culture_lang', l);
+  const setLang = (_l: Language) => {
+    // English-only mode
   };
 
   useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
+    document.documentElement.lang = 'en';
+  }, []);
 
   const t = (key: string): string => {
     return translations[lang][key] ?? translations.en[key] ?? key;

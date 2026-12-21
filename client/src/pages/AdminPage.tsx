@@ -948,7 +948,7 @@ export const AdminPage: React.FC = () => {
             {/* Cafe Availability Settings */}
             <div className="rounded-2xl bg-[#1A1614] border border-[#FAF5EC]/10 p-5 space-y-4">
               <h3 className="font-display text-lg font-bold">Order Channels & Hours</h3>
-              {(['dine_in_enabled', 'takeaway_enabled', 'delivery_enabled'] as const).map((key) => (
+              {(['dine_in_enabled', 'takeaway_enabled'] as const).map((key) => (
                 <label key={key} className="flex items-center justify-between text-xs bg-[#241E1A] p-3 rounded-xl cursor-pointer">
                   <span className="capitalize">{key.replace('_enabled', '').replace('_', ' ')}</span>
                   <input

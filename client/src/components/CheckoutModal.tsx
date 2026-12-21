@@ -14,13 +14,11 @@ export const CheckoutModal: React.FC<Props> = ({ settings }) => {
 
   const dineInOk = settings.dine_in_enabled !== 'false';
   const takeawayOk = settings.takeaway_enabled !== 'false';
-  const deliveryOk = settings.delivery_enabled !== 'false';
   const whatsappNumber = settings.whatsapp_number || '919845940640';
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [orderType, setOrderType] = useState<'dine_in' | 'takeaway' | 'delivery'>('dine_in');
-  const [address, setAddress] = useState('');
+  const [orderType, setOrderType] = useState<'dine_in' | 'takeaway'>('dine_in');
   const [notes, setNotes] = useState('');
   const [consentSave, setConsentSave] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -53,13 +51,6 @@ export const CheckoutModal: React.FC<Props> = ({ settings }) => {
       );
       return;
     }
-    if (orderType === 'delivery' && address.trim().length < 5) {
-      setError(
-        lang === 'kn' ? 'ದಯವಿಟ್ಟು ಡೆಲಿವರಿ ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ.' : 'Please enter your delivery address.'
-      );
-      return;
-    }
-
     setSubmitting(true);
     try {
       const res = await fetch('/api/orders', {
@@ -69,7 +60,7 @@ export const CheckoutModal: React.FC<Props> = ({ settings }) => {
           customer_name: name.trim(),
           customer_phone: phone.trim(),
           order_type: orderType,
-          delivery_address: orderType === 'delivery' ? address.trim() : '',
+          delivery_address: '',
           notes: notes.trim(),
           items: items.map((i) => ({
             id: i.id,
@@ -83,8 +74,7 @@ export const CheckoutModal: React.FC<Props> = ({ settings }) => {
         throw new Error(data.error || 'Could not place order');
       }
 
-      const orderTypeLabel =
-        orderType === 'dine_in' ? 'Dine-In' : orderType === 'takeaway' ? 'Takeaway' : 'Delivery';
+      const orderTypeLabel = orderType === 'dine_in' ? 'Dine-In' : 'Takeaway';
 
       const lines = [
         `*Cafe Culture – Bites n Brews (Order Request)*`,
@@ -92,7 +82,6 @@ export const CheckoutModal: React.FC<Props> = ({ settings }) => {
         `Customer: ${name.trim()}`,
         `Phone: ${phone.trim()}`,
         `Order Type: ${orderTypeLabel}`,
-        ...(orderType === 'delivery' ? [`Address: ${address.trim()}`] : []),
         ``,
         `*Selected Dishes:*`,
         ...items.map(
@@ -221,12 +210,11 @@ export const CheckoutModal: React.FC<Props> = ({ settings }) => {
                   <label className="block text-xs font-medium text-[#FAF5EC]/75 mb-1.5">
                     {t('orderType')} *
                   </label>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 gap-2">
                     {(
                       [
                         { id: 'dine_in', label: t('dineIn'), ok: dineInOk },
                         { id: 'takeaway', label: t('takeaway'), ok: takeawayOk },
-                        { id: 'delivery', label: t('delivery'), ok: deliveryOk },
                       ] as const
                     ).map((opt) => (
                       <button
@@ -245,21 +233,6 @@ export const CheckoutModal: React.FC<Props> = ({ settings }) => {
                     ))}
                   </div>
                 </div>
-
-                {orderType === 'delivery' && (
-                  <div>
-                    <label className="block text-xs font-medium text-[#FAF5EC]/75 mb-1.5">
-                      {t('deliveryAddress')} *
-                    </label>
-                    <textarea
-                      rows={2}
-                      required
-                      value={address}
-                      onChange={(e) => setAddress(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl bg-[#241E1A] border border-[#FAF5EC]/15 text-sm focus:outline-none focus:border-[#E06D2B]"
-                    />
-                  </div>
-                )}
 
                 <div>
                   <label className="block text-xs font-medium text-[#FAF5EC]/75 mb-1.5">

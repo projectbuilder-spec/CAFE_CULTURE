@@ -161,12 +161,8 @@ app.post('/api/orders', (req, res) => {
     res.status(400).json({ error: 'Valid 10-digit phone number is required.' });
     return;
   }
-  if (!['dine_in', 'takeaway', 'delivery'].includes(String(order_type))) {
-    res.status(400).json({ error: 'Invalid order type.' });
-    return;
-  }
-  if (order_type === 'delivery' && (!delivery_address || String(delivery_address).trim().length < 5)) {
-    res.status(400).json({ error: 'Delivery address is required for delivery orders.' });
+  if (!['dine_in', 'takeaway'].includes(String(order_type))) {
+    res.status(400).json({ error: 'Only Dine-In and Takeaway orders are available.' });
     return;
   }
   if (!Array.isArray(items) || items.length === 0) {

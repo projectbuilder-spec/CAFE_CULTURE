@@ -1006,13 +1006,15 @@ export function seedIfEmpty(): void {
     whatsapp_number: '919845940640',
     dine_in_enabled: 'true',
     takeaway_enabled: 'true',
-    delivery_enabled: 'true',
-    opening_hours_en: 'Daily: 11:00 AM – 10:30 PM',
-    opening_hours_kn: 'ಪ್ರತಿದಿನ: ಬೆಳಿಗ್ಗೆ 11:00 – ರಾತ್ರಿ 10:30',
+    delivery_enabled: 'false',
+    opening_hours_en: 'Daily: 11:00 AM – 9:00 PM',
+    opening_hours_kn: 'ಪ್ರತಿದಿನ: ಬೆಳಿಗ್ಗೆ 11:00 – ರಾತ್ರಿ 9:00',
   };
 
   const upsertSetting = db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
   for (const [k, v] of Object.entries(defaultSettings)) {
     upsertSetting.run(k, v);
   }
+  db.prepare("UPDATE settings SET value = 'false' WHERE key = 'delivery_enabled'").run();
+  db.prepare("UPDATE settings SET value = 'Daily: 11:00 AM – 9:00 PM' WHERE key = 'opening_hours_en' AND value = 'Daily: 11:00 AM – 10:30 PM'").run();
 }

@@ -83,7 +83,7 @@ export const translations: Record<Language, Record<string, string>> = {
     eventMessage: 'Tell us about your celebration or catering needs',
     eventSubmit: 'Submit Event Enquiry',
     eventSuccess: 'Enquiry received! Our team will reach out to you shortly.',
-    galleryTitle: 'Inside Cafe Culture',
+    galleryTitle: 'Our Space',
     gallerySubtitle: 'Warm lights, handcrafted brews and fresh plates',
     reviewsTitle: 'Guest Experiences',
     reviewsSubtitle: 'Genuine feedback from our guests in Shivamogga',

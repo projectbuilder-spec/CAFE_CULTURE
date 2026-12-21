@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Coffee, Menu, ShoppingBag, ShieldCheck, X } from 'lucide-react';
+import { Menu, ShoppingBag, ShieldCheck, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '../context/LanguageContext';
 import { useCart } from '../context/CartContext';
 
 export const Navbar: React.FC = () => {
-  const { lang, setLang, t } = useLanguage();
+  const { t } = useLanguage();
   const { totalCount, setIsCartOpen } = useCart();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -47,19 +47,13 @@ export const Navbar: React.FC = () => {
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-        {/* Brand */}
-        <Link to="/" className="flex items-center gap-3 group shrink-0">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#E06D2B] to-[#8B5A2B] flex items-center justify-center shadow-lg shadow-[#E06D2B]/20 group-hover:scale-105 transition-transform">
-            <Coffee className="w-5 h-5 text-[#FAF5EC]" />
-          </div>
-          <div>
-            <div className="font-display text-lg sm:text-xl font-bold tracking-wide text-[#FAF5EC] leading-none">
-              {t('brandName')}
-            </div>
-            <div className="text-[11px] uppercase tracking-[0.22em] text-[#D4A853] mt-1 font-medium">
-              {t('tagline')}
-            </div>
-          </div>
+        {/* Brand Logo */}
+        <Link to="/" className="flex items-center group shrink-0 py-1">
+          <img
+            src="/images/logo.png"
+            alt="Cafe Culture – Bites n Brews"
+            className="h-12 sm:h-14 w-auto object-contain group-hover:scale-105 transition-transform drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]"
+          />
         </Link>
 
         {/* Desktop Nav */}
@@ -85,37 +79,6 @@ export const Navbar: React.FC = () => {
 
         {/* Right Controls */}
         <div className="flex items-center gap-2.5 sm:gap-3">
-          {/* Functional Language Switcher: [ ಕನ್ನಡ | English ] */}
-          <div
-            role="group"
-            aria-label="Language Switcher"
-            className="flex items-center bg-[#1F1A17] border border-[#FAF5EC]/15 rounded-full p-1 text-xs font-medium"
-          >
-            <button
-              type="button"
-              onClick={() => setLang('kn')}
-              className={`px-2.5 sm:px-3 py-1 rounded-full transition-all font-kannada cursor-pointer ${
-                lang === 'kn'
-                  ? 'bg-[#E06D2B] text-white shadow-sm'
-                  : 'text-[#FAF5EC]/75 hover:text-[#FAF5EC]'
-              }`}
-            >
-              ಕನ್ನಡ
-            </button>
-            <span className="text-[#FAF5EC]/25 px-0.5">|</span>
-            <button
-              type="button"
-              onClick={() => setLang('en')}
-              className={`px-2.5 sm:px-3 py-1 rounded-full transition-all cursor-pointer ${
-                lang === 'en'
-                  ? 'bg-[#E06D2B] text-white shadow-sm'
-                  : 'text-[#FAF5EC]/75 hover:text-[#FAF5EC]'
-              }`}
-            >
-              English
-            </button>
-          </div>
-
           {!isAdmin && (
             <button
               type="button"

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Coffee, Instagram, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { Instagram, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 export const Footer: React.FC = () => {
@@ -12,15 +12,11 @@ export const Footer: React.FC = () => {
     <footer className="bg-[#0B0A09] text-[#FAF5EC]/80 border-t border-[#FAF5EC]/10 pt-14 pb-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-[#FAF5EC]/10">
         <div className="space-y-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-full bg-[#E06D2B] flex items-center justify-center text-white">
-              <Coffee className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="font-display text-lg font-bold text-[#FAF5EC]">{t('brandName')}</div>
-              <div className="text-[10px] uppercase tracking-[0.2em] text-[#D4A853]">{t('tagline')}</div>
-            </div>
-          </div>
+          <img
+            src="/images/logo.png"
+            alt="Cafe Culture – Bites n Brews"
+            className="h-14 w-auto object-contain"
+          />
           <p className="text-xs text-[#FAF5EC]/60 leading-relaxed">{t('aboutText')}</p>
         </div>
 
