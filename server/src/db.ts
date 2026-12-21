@@ -81,13 +81,14 @@ export function initSchema(): void {
 
     CREATE TABLE IF NOT EXISTS enquiries (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
+      ref_code TEXT NOT NULL DEFAULT '',
       enquiry_type TEXT NOT NULL DEFAULT 'event',
       customer_name TEXT NOT NULL,
       customer_phone TEXT NOT NULL,
       event_date TEXT NOT NULL DEFAULT '',
       guests INTEGER NOT NULL DEFAULT 0,
       message TEXT NOT NULL DEFAULT '',
-      status TEXT NOT NULL DEFAULT 'new',
+      status TEXT NOT NULL DEFAULT 'pending',
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
@@ -134,4 +135,10 @@ export function initSchema(): void {
       value TEXT NOT NULL
     );
   `);
+
+  try {
+    db.exec("ALTER TABLE enquiries ADD COLUMN ref_code TEXT NOT NULL DEFAULT '';");
+  } catch {
+    // Column already exists
+  }
 }

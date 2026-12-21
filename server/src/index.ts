@@ -292,7 +292,7 @@ app.post('/api/reservations', (req, res) => {
   });
 });
 
-// Create Event / General Enquiry
+// Create Event / General Enquiry (WhatsApp-first priority)
 app.post('/api/enquiries', (req, res) => {
   const { enquiry_type, customer_name, customer_phone, event_date, guests, message } = req.body ?? {};
   if (!customer_name || typeof customer_name !== 'string' || customer_name.trim().length < 2) {
@@ -303,12 +303,14 @@ app.post('/api/enquiries', (req, res) => {
     res.status(400).json({ error: 'Valid phone number is required.' });
     return;
   }
+  const refCode = generateCode('EVT');
   const result = db
     .prepare(
-      `INSERT INTO enquiries (enquiry_type, customer_name, customer_phone, event_date, guests, message, status)
-       VALUES (?, ?, ?, ?, ?, ?, 'new')`
+      `INSERT INTO enquiries (ref_code, enquiry_type, customer_name, customer_phone, event_date, guests, message, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')`
     )
     .run(
+      refCode,
       String(enquiry_type || 'event'),
       customer_name.trim(),
       String(customer_phone).trim(),
@@ -317,7 +319,7 @@ app.post('/api/enquiries', (req, res) => {
       String(message || '').trim()
     );
 
-  res.status(201).json({ id: result.lastInsertRowid, status: 'new' });
+  res.status(201).json({ id: result.lastInsertRowid, ref_code: refCode, status: 'pending' });
 });
 
 // ==================== ADMIN AUTH ====================
@@ -576,7 +578,7 @@ app.get('/api/admin/reservations', requireAuth, (_req, res) => {
 
 app.patch('/api/admin/reservations/:id/status', requireAuth, (req, res) => {
   const { status } = req.body ?? {};
-  const allowed = ['pending', 'confirmed', 'seated', 'cancelled'];
+  const allowed = ['pending', 'accepted', 'confirmed', 'seated', 'cancelled'];
   if (!allowed.includes(String(status))) {
     res.status(400).json({ error: 'Invalid reservation status.' });
     return;

@@ -3,6 +3,13 @@ import { motion } from 'framer-motion';
 import { CalendarCheck, CheckCircle2, MessageCircle, PartyPopper } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
+function isTuesday(dateStr: string): boolean {
+  if (!dateStr) return false;
+  const [y, m, d] = dateStr.split('-').map(Number);
+  if (!y || !m || !d) return false;
+  return new Date(y, m - 1, d).getDay() === 2;
+}
+
 export const ReservationAndEvents: React.FC<{ whatsappNumber?: string }> = ({
   whatsappNumber = '919845940640',
 }) => {
@@ -19,7 +26,7 @@ export const ReservationAndEvents: React.FC<{ whatsappNumber?: string }> = ({
   const [resError, setResError] = useState('');
   const [resResult, setResResult] = useState<{ ref_code: string; whatsappUrl: string } | null>(null);
 
-  // Event enquiry state
+  // Event / Birthday / Party booking state
   const [evName, setEvName] = useState('');
   const [evPhone, setEvPhone] = useState('');
   const [evDate, setEvDate] = useState('');
@@ -27,11 +34,17 @@ export const ReservationAndEvents: React.FC<{ whatsappNumber?: string }> = ({
   const [evMsg, setEvMsg] = useState('');
   const [evLoading, setEvLoading] = useState(false);
   const [evError, setEvError] = useState('');
-  const [evSuccess, setEvSuccess] = useState(false);
+  const [evResult, setEvResult] = useState<{ ref_code: string; whatsappUrl: string } | null>(null);
 
   const handleReserveSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setResError('');
+
+    if (isTuesday(resDate)) {
+      setResError('Cafe Culture is closed on Tuesdays. Please select another day (Wed – Mon).');
+      return;
+    }
+
     setResLoading(true);
     try {
       const resp = await fetch('/api/reservations', {
@@ -49,6 +62,7 @@ export const ReservationAndEvents: React.FC<{ whatsappNumber?: string }> = ({
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.error || 'Failed to submit reservation');
 
+      const adminLink = `${window.location.origin}/admin?tab=reservations&ref=${data.ref_code}`;
       const msg = [
         `*Cafe Culture – Table Reservation Request*`,
         `Ref: ${data.ref_code}`,
@@ -59,16 +73,18 @@ export const ReservationAndEvents: React.FC<{ whatsappNumber?: string }> = ({
         `Guests: ${resGuests}`,
         ...(resNotes ? [`Requests: ${resNotes}`] : []),
         ``,
-        `_Status: Pending cafe confirmation._`,
+        `Status: Pending WhatsApp Confirmation`,
+        `Mark Accepted in Admin: ${adminLink}`,
       ].join('\n');
 
-      setResResult({
-        ref_code: data.ref_code,
-        whatsappUrl: `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`,
-      });
+      const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`;
+      setResResult({ ref_code: data.ref_code, whatsappUrl });
       setResName('');
       setResPhone('');
       setResNotes('');
+
+      // Priority: send directly to WhatsApp immediately
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
     } catch (err) {
       setResError(err instanceof Error ? err.message : 'Error submitting reservation');
     } finally {
@@ -79,6 +95,12 @@ export const ReservationAndEvents: React.FC<{ whatsappNumber?: string }> = ({
   const handleEventSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setEvError('');
+
+    if (evDate && isTuesday(evDate)) {
+      setEvError('Cafe Culture is closed on Tuesdays. Please select another day (Wed – Mon).');
+      return;
+    }
+
     setEvLoading(true);
     try {
       const resp = await fetch('/api/enquiries', {
@@ -95,10 +117,29 @@ export const ReservationAndEvents: React.FC<{ whatsappNumber?: string }> = ({
       });
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.error || 'Failed to submit enquiry');
-      setEvSuccess(true);
+
+      const adminLink = `${window.location.origin}/admin?tab=enquiries&ref=${data.ref_code}`;
+      const msg = [
+        `*Cafe Culture – Birthday / Party Booking Request*`,
+        `Ref: ${data.ref_code}`,
+        `Name: ${evName}`,
+        `Phone: ${evPhone}`,
+        `Event Date: ${evDate || 'Flexible'}`,
+        `Estimated Guests: ${evGuests}`,
+        ...(evMsg ? [`Details: ${evMsg}`] : []),
+        ``,
+        `Status: Pending WhatsApp Confirmation`,
+        `Mark Accepted in Admin: ${adminLink}`,
+      ].join('\n');
+
+      const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`;
+      setEvResult({ ref_code: data.ref_code, whatsappUrl });
       setEvName('');
       setEvPhone('');
       setEvMsg('');
+
+      // Priority: send directly to WhatsApp immediately
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
     } catch (err) {
       setEvError(err instanceof Error ? err.message : 'Error submitting enquiry');
     } finally {
@@ -142,7 +183,7 @@ export const ReservationAndEvents: React.FC<{ whatsappNumber?: string }> = ({
                 <div className="text-2xl font-bold text-[#E06D2B] mt-0.5">{resResult.ref_code}</div>
               </div>
               <p className="text-xs text-amber-200/90 bg-amber-950/40 border border-amber-500/30 rounded-xl p-3">
-                {t('reservePendingNotice')}
+                Sent to WhatsApp as first priority. Your reservation stays PENDING until confirmed on WhatsApp and accepted by Cafe Culture.
               </p>
               <div className="flex flex-wrap gap-3 justify-center">
                 <a
@@ -152,7 +193,7 @@ export const ReservationAndEvents: React.FC<{ whatsappNumber?: string }> = ({
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white text-sm font-semibold"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  <span>{t('reserveWhatsAppBtn')}</span>
+                  <span>Open WhatsApp Again</span>
                 </a>
                 <button
                   type="button"
@@ -241,15 +282,16 @@ export const ReservationAndEvents: React.FC<{ whatsappNumber?: string }> = ({
               <button
                 type="submit"
                 disabled={resLoading}
-                className="w-full py-3.5 rounded-full bg-[#E06D2B] hover:bg-[#c85b1e] disabled:opacity-50 text-white font-semibold transition-colors cursor-pointer"
+                className="w-full py-3.5 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] disabled:opacity-50 text-white font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                {resLoading ? '...' : t('reserveSubmit')}
+                <MessageCircle className="w-4 h-4" />
+                <span>{resLoading ? '...' : 'Reserve & Send via WhatsApp'}</span>
               </button>
             </form>
           )}
         </motion.div>
 
-        {/* Event Bookings */}
+        {/* Birthday & Party Bookings */}
         <motion.div
           id="events"
           initial={{ opacity: 0, y: 20 }}
@@ -265,19 +307,44 @@ export const ReservationAndEvents: React.FC<{ whatsappNumber?: string }> = ({
               {t('eventsTitle')}
             </h2>
           </div>
-          <p className="text-sm text-[#FAF5EC]/70 mb-6">{t('eventsSubtitle')}</p>
+          <p className="text-sm text-[#FAF5EC]/70 mb-4">{t('eventsSubtitle')}</p>
 
-          {evSuccess ? (
-            <div className="rounded-2xl bg-[#241E1A] border border-emerald-500/30 p-6 text-center space-y-3">
-              <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />
-              <p className="text-sm text-[#FAF5EC]">{t('eventSuccess')}</p>
-              <button
-                type="button"
-                onClick={() => setEvSuccess(false)}
-                className="px-4 py-2 rounded-full bg-[#FAF5EC]/10 text-xs font-medium cursor-pointer"
-              >
-                Send Another Enquiry
-              </button>
+          <div className="mb-5 rounded-xl bg-[#241E1A] border border-[#D4A853]/35 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-[#FAF5EC]">Instant WhatsApp Booking Priority</span>
+            <span className="px-2.5 py-0.5 rounded-full bg-red-600/20 border border-red-500/50 text-red-300 font-bold uppercase tracking-wider">
+              Tuesday Closed
+            </span>
+          </div>
+
+          {evResult ? (
+            <div className="rounded-2xl bg-[#241E1A] border border-[#D4A853]/30 p-6 text-center space-y-4">
+              <CheckCircle2 className="w-10 h-10 text-[#D4A853] mx-auto" />
+              <div className="font-display text-xl font-bold">Party Booking Sent to WhatsApp</div>
+              <div>
+                <div className="text-xs uppercase tracking-widest text-[#FAF5EC]/60">{t('refNumber')}</div>
+                <div className="text-2xl font-bold text-[#D4A853] mt-0.5">{evResult.ref_code}</div>
+              </div>
+              <p className="text-xs text-amber-200/90 bg-amber-950/40 border border-amber-500/30 rounded-xl p-3">
+                Sent to WhatsApp as first priority. Once confirmed on WhatsApp, it will show as Accepted in our system.
+              </p>
+              <div className="flex flex-wrap gap-3 justify-center">
+                <a
+                  href={evResult.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white text-sm font-semibold"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>Open WhatsApp Again</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setEvResult(null)}
+                  className="px-4 py-2.5 rounded-full bg-[#FAF5EC]/10 text-xs font-medium cursor-pointer"
+                >
+                  New Party Booking
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleEventSubmit} className="space-y-4">
@@ -338,6 +405,7 @@ export const ReservationAndEvents: React.FC<{ whatsappNumber?: string }> = ({
                   rows={2}
                   value={evMsg}
                   onChange={(e) => setEvMsg(e.target.value)}
+                  placeholder="Birthday cake, decor, group snacks..."
                   className="w-full px-4 py-2.5 rounded-xl bg-[#241E1A] border border-[#FAF5EC]/15 text-sm focus:outline-none focus:border-[#D4A853]"
                 />
               </div>
@@ -345,9 +413,10 @@ export const ReservationAndEvents: React.FC<{ whatsappNumber?: string }> = ({
               <button
                 type="submit"
                 disabled={evLoading}
-                className="w-full py-3.5 rounded-full bg-[#D4A853] hover:bg-[#c39640] disabled:opacity-50 text-[#12100E] font-bold transition-colors cursor-pointer"
+                className="w-full py-3.5 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] disabled:opacity-50 text-white font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                {evLoading ? '...' : t('eventSubmit')}
+                <MessageCircle className="w-4 h-4" />
+                <span>{evLoading ? '...' : 'Book Party & Send via WhatsApp'}</span>
               </button>
             </form>
           )}

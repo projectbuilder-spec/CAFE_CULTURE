@@ -4,6 +4,7 @@ import {
   CalendarCheck,
   Check,
   LogOut,
+  MessageCircle,
   MessageSquare,
   Plus,
   RefreshCw,
@@ -51,6 +52,7 @@ interface ReservationRecord {
 
 interface EnquiryRecord {
   id: number;
+  ref_code: string;
   enquiry_type: string;
   customer_name: string;
   customer_phone: string;
@@ -59,6 +61,12 @@ interface EnquiryRecord {
   message: string;
   status: string;
   created_at: string;
+}
+
+function formatCustomerWhatsApp(phone: string, text: string): string {
+  const digits = phone.replace(/\D/g, '');
+  const normalized = digits.length === 10 ? `91${digits}` : digits;
+  return `https://wa.me/${normalized}?text=${encodeURIComponent(text)}`;
 }
 
 interface AnalyticsData {
@@ -82,7 +90,14 @@ export const AdminPage: React.FC = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
-  const [tab, setTab] = useState<'analytics' | 'orders' | 'menu' | 'reservations' | 'enquiries' | 'promos'>('analytics');
+  const [tab, setTab] = useState<'analytics' | 'orders' | 'menu' | 'reservations' | 'enquiries' | 'promos'>(() => {
+    const p = new URLSearchParams(window.location.search).get('tab');
+    if (p === 'reservations' || p === 'enquiries' || p === 'orders' || p === 'menu' || p === 'promos') {
+      return p;
+    }
+    return 'analytics';
+  });
+  const [highlightRef] = useState<string>(() => new URLSearchParams(window.location.search).get('ref') || '');
 
   // Data
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
@@ -561,34 +576,67 @@ export const AdminPage: React.FC = () => {
                 No table reservations yet.
               </div>
             ) : (
-              reservations.map((r) => (
-                <div
-                  key={r.id}
-                  className="rounded-2xl bg-[#1A1614] border border-[#FAF5EC]/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="font-bold text-[#D4A853]">{r.ref_code}</span>
-                      <span className="font-semibold text-sm">{r.customer_name}</span>
-                      <span className="text-xs text-[#FAF5EC]/60">{r.customer_phone}</span>
+              reservations.map((r) => {
+                const isHighlighted = highlightRef && r.ref_code === highlightRef;
+                const isAccepted = r.status === 'accepted' || r.status === 'confirmed';
+                return (
+                  <div
+                    key={r.id}
+                    className={`rounded-2xl bg-[#1A1614] border p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
+                      isHighlighted ? 'border-[#D4A853] ring-2 ring-[#D4A853]/30' : 'border-[#FAF5EC]/10'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <span className="font-bold text-[#D4A853]">{r.ref_code}</span>
+                        <span className="font-semibold text-sm">{r.customer_name}</span>
+                        <span className="text-xs text-[#FAF5EC]/60">{r.customer_phone}</span>
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase ${
+                            isAccepted
+                              ? 'bg-emerald-600/20 text-emerald-300 border border-emerald-500/40'
+                              : r.status === 'cancelled'
+                              ? 'bg-red-600/20 text-red-300 border border-red-500/40'
+                              : 'bg-amber-600/20 text-amber-300 border border-amber-500/40'
+                          }`}
+                        >
+                          {r.status}
+                        </span>
+                      </div>
+                      <div className="text-xs text-[#FAF5EC]/75 mt-1">
+                        {r.reservation_date} at {r.reservation_time} · {r.guests} Guests
+                        {r.special_requests ? ` · "${r.special_requests}"` : ''}
+                      </div>
                     </div>
-                    <div className="text-xs text-[#FAF5EC]/75 mt-1">
-                      {r.reservation_date} at {r.reservation_time} · {r.guests} Guests
-                      {r.special_requests ? ` · "${r.special_requests}"` : ''}
+
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await updateReservationStatus(r.id, 'accepted');
+                          const msg = `Hello ${r.customer_name}! Your table reservation at Cafe Culture – Bites n Brews (Ref: ${r.ref_code}) for ${r.reservation_date} at ${r.reservation_time} (${r.guests} guests) is ACCEPTED & CONFIRMED! We look forward to hosting you.`;
+                          window.open(formatCustomerWhatsApp(r.customer_phone, msg), '_blank', 'noopener,noreferrer');
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-semibold cursor-pointer"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        <span>{isAccepted ? 'Resend WhatsApp Confirmation' : 'Accept & Confirm on WhatsApp'}</span>
+                      </button>
+                      <select
+                        value={r.status}
+                        onChange={(e) => updateReservationStatus(r.id, e.target.value)}
+                        className="px-3 py-2 rounded-xl bg-[#241E1A] border border-[#FAF5EC]/15 text-xs font-semibold"
+                      >
+                        <option value="pending">Pending</option>
+                        <option value="accepted">Accepted (WhatsApp Confirmed)</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="seated">Seated</option>
+                        <option value="cancelled">Cancelled</option>
+                      </select>
                     </div>
                   </div>
-                  <select
-                    value={r.status}
-                    onChange={(e) => updateReservationStatus(r.id, e.target.value)}
-                    className="px-3 py-2 rounded-xl bg-[#241E1A] border border-[#FAF5EC]/15 text-xs font-semibold"
-                  >
-                    <option value="pending">Pending</option>
-                    <option value="confirmed">Confirmed</option>
-                    <option value="seated">Seated</option>
-                    <option value="cancelled">Cancelled</option>
-                  </select>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         )}
@@ -597,43 +645,82 @@ export const AdminPage: React.FC = () => {
         {tab === 'enquiries' && (
           <div className="grid lg:grid-cols-2 gap-6">
             <div className="space-y-3">
-              <h3 className="font-display text-xl font-bold">Event & Customer Enquiries</h3>
+              <h3 className="font-display text-xl font-bold">Birthday, Party & Event Bookings</h3>
               {enquiries.length === 0 ? (
-                <p className="text-xs text-[#FAF5EC]/50">No enquiries yet.</p>
+                <p className="text-xs text-[#FAF5EC]/50">No party or event bookings yet.</p>
               ) : (
-                enquiries.map((enq) => (
-                  <div
-                    key={enq.id}
-                    className="rounded-2xl bg-[#1A1614] border border-[#FAF5EC]/10 p-4 space-y-2"
-                  >
-                    <div className="flex justify-between items-center">
-                      <span className="font-semibold text-sm">
-                        {enq.customer_name} ({enq.customer_phone})
-                      </span>
-                      <select
-                        value={enq.status}
-                        onChange={async (e) => {
+                enquiries.map((enq) => {
+                  const isHighlighted = highlightRef && enq.ref_code === highlightRef;
+                  const isAccepted = enq.status === 'accepted' || enq.status === 'booked';
+                  return (
+                    <div
+                      key={enq.id}
+                      className={`rounded-2xl bg-[#1A1614] border p-4 space-y-2.5 ${
+                        isHighlighted ? 'border-[#D4A853] ring-2 ring-[#D4A853]/30' : 'border-[#FAF5EC]/10'
+                      }`}
+                    >
+                      <div className="flex flex-wrap justify-between items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {enq.ref_code && (
+                            <span className="text-xs font-bold text-[#D4A853]">{enq.ref_code}</span>
+                          )}
+                          <span className="font-semibold text-sm">
+                            {enq.customer_name} ({enq.customer_phone})
+                          </span>
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                              isAccepted
+                                ? 'bg-emerald-600/20 text-emerald-300 border border-emerald-500/40'
+                                : 'bg-amber-600/20 text-amber-300 border border-amber-500/40'
+                            }`}
+                          >
+                            {enq.status}
+                          </span>
+                        </div>
+                        <select
+                          value={enq.status}
+                          onChange={async (e) => {
+                            await authFetch(`/api/admin/enquiries/${enq.id}/status`, {
+                              method: 'PATCH',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ status: e.target.value }),
+                            });
+                            loadAll();
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-[#241E1A] text-xs"
+                        >
+                          <option value="pending">Pending</option>
+                          <option value="new">New</option>
+                          <option value="accepted">Accepted (WhatsApp Confirmed)</option>
+                          <option value="contacted">Contacted</option>
+                          <option value="booked">Booked</option>
+                          <option value="closed">Closed</option>
+                        </select>
+                      </div>
+                      <div className="text-xs text-[#D4A853]">
+                        Date: {enq.event_date || 'Flexible'} · Guests: {enq.guests}
+                      </div>
+                      {enq.message && <p className="text-xs text-[#FAF5EC]/75">{enq.message}</p>}
+                      <button
+                        type="button"
+                        onClick={async () => {
                           await authFetch(`/api/admin/enquiries/${enq.id}/status`, {
                             method: 'PATCH',
                             headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ status: e.target.value }),
+                            body: JSON.stringify({ status: 'accepted' }),
                           });
                           loadAll();
+                          const msg = `Hello ${enq.customer_name}! Your party/event booking at Cafe Culture – Bites n Brews${enq.ref_code ? ` (Ref: ${enq.ref_code})` : ''} for ${enq.event_date || 'your chosen date'} (${enq.guests} guests) is ACCEPTED!`;
+                          window.open(formatCustomerWhatsApp(enq.customer_phone, msg), '_blank', 'noopener,noreferrer');
                         }}
-                        className="px-2.5 py-1 rounded-lg bg-[#241E1A] text-xs"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-semibold cursor-pointer"
                       >
-                        <option value="new">New</option>
-                        <option value="contacted">Contacted</option>
-                        <option value="booked">Booked</option>
-                        <option value="closed">Closed</option>
-                      </select>
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        <span>{isAccepted ? 'Resend WhatsApp Confirmation' : 'Accept & Confirm on WhatsApp'}</span>
+                      </button>
                     </div>
-                    <div className="text-xs text-[#D4A853]">
-                      Date: {enq.event_date || 'Flexible'} · Guests: {enq.guests}
-                    </div>
-                    <p className="text-xs text-[#FAF5EC]/75">{enq.message}</p>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
 
