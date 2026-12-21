@@ -124,7 +124,14 @@ export const ReservationAndEvents: React.FC<{ whatsappNumber?: string }> = ({
               {t('reserveTitle')}
             </h2>
           </div>
-          <p className="text-sm text-[#FAF5EC]/70 mb-6">{t('reserveSubtitle')}</p>
+          <p className="text-sm text-[#FAF5EC]/70 mb-4">{t('reserveSubtitle')}</p>
+
+          <div className="mb-5 rounded-xl bg-[#241E1A] border border-[#D4A853]/35 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-[#FAF5EC]">Open Wed – Mon: 11:00 AM – 9:00 PM</span>
+            <span className="px-2.5 py-0.5 rounded-full bg-red-600/20 border border-red-500/50 text-red-300 font-bold uppercase tracking-wider">
+              Tuesday Closed
+            </span>
+          </div>
 
           {resResult ? (
             <div className="rounded-2xl bg-[#241E1A] border border-[#D4A853]/30 p-6 text-center space-y-4">

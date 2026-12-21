@@ -1007,8 +1007,8 @@ export function seedIfEmpty(): void {
     dine_in_enabled: 'true',
     takeaway_enabled: 'true',
     delivery_enabled: 'false',
-    opening_hours_en: 'Daily: 11:00 AM – 9:00 PM',
-    opening_hours_kn: 'ಪ್ರತಿದಿನ: ಬೆಳಿಗ್ಗೆ 11:00 – ರಾತ್ರಿ 9:00',
+    opening_hours_en: 'Wed – Mon: 11:00 AM – 9:00 PM (Tuesday Closed)',
+    opening_hours_kn: 'ಬುಧವಾರ – ಸೋಮವಾರ: ಬೆಳಿಗ್ಗೆ 11:00 – ರಾತ್ರಿ 9:00 (ಮಂಗಳವಾರ ರಜೆ)',
   };
 
   const upsertSetting = db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
@@ -1016,5 +1016,5 @@ export function seedIfEmpty(): void {
     upsertSetting.run(k, v);
   }
   db.prepare("UPDATE settings SET value = 'false' WHERE key = 'delivery_enabled'").run();
-  db.prepare("UPDATE settings SET value = 'Daily: 11:00 AM – 9:00 PM' WHERE key = 'opening_hours_en' AND value = 'Daily: 11:00 AM – 10:30 PM'").run();
+  db.prepare("UPDATE settings SET value = 'Wed – Mon: 11:00 AM – 9:00 PM (Tuesday Closed)' WHERE key = 'opening_hours_en' AND value LIKE '%11:00 AM%'").run();
 }

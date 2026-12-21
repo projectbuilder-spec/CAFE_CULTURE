@@ -30,8 +30,8 @@ export const GalleryReviewsLocation: React.FC<Props> = ({ reviews, settings }) =
   const whatsappNumber = settings.whatsapp_number || '919845940640';
   const openingHours =
     lang === 'kn'
-      ? settings.opening_hours_kn || 'ಪ್ರತಿದಿನ: ಬೆಳಿಗ್ಗೆ 11:00 – ರಾತ್ರಿ 9:00'
-      : settings.opening_hours_en || 'Daily: 11:00 AM – 9:00 PM';
+      ? settings.opening_hours_kn || 'ಬುಧವಾರ – ಸೋಮವಾರ: ಬೆಳಿಗ್ಗೆ 11:00 – ರಾತ್ರಿ 9:00 (ಮಂಗಳವಾರ ರಜೆ)'
+      : settings.opening_hours_en || 'Wed – Mon: 11:00 AM – 9:00 PM';
 
   const mapsQuery = encodeURIComponent(
     'Cafe Culture Bites n Brews, 60 Feet APMC Road, Behind Shivalaya, Vinoba Nagara, Shivamogga, Karnataka 577204'
@@ -218,9 +218,20 @@ export const GalleryReviewsLocation: React.FC<Props> = ({ reviews, settings }) =
                   +91 98459 40640
                 </a>
               </div>
-              <div className="flex items-center gap-3">
-                <Clock className="w-5 h-5 text-[#D4A853] shrink-0" />
-                <span>{openingHours}</span>
+              <div className="rounded-2xl bg-gradient-to-r from-[#241B16] to-[#1A1411] border border-[#D4A853]/40 p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+                <div className="flex items-center gap-3">
+                  <Clock className="w-5 h-5 text-[#D4A853] shrink-0" />
+                  <div>
+                    <div className="text-[11px] uppercase tracking-wider text-[#D4A853] font-bold">
+                      {t('openingHours')}
+                    </div>
+                    <div className="text-sm font-semibold text-[#FAF5EC]">{openingHours}</div>
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600/20 border border-red-500/60 text-red-300 text-xs font-bold uppercase tracking-wider">
+                  <span className="w-2 h-2 rounded-full bg-red-400 animate-pulse" />
+                  Tuesday Closed
+                </span>
               </div>
             </div>
 

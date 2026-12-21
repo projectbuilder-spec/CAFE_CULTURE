@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, CalendarCheck, Leaf, ShoppingBag, Sparkles, UtensilsCrossed } from 'lucide-react';
+import { ArrowRight, CalendarCheck, Clock, Leaf, ShoppingBag, Sparkles, UtensilsCrossed } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 const HERO_BACKDROPS = ['/images/hero-feast.jpg', '/images/cafe-ambience.jpg'];
@@ -81,6 +81,24 @@ export const Hero: React.FC<HeroProps> = ({ onOpenOrder }) => {
           >
             {t('heroSubheadline')}
           </motion.p>
+
+          {/* High-Visibility Timings & Tuesday Closed Sign */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.25 }}
+            className="inline-flex flex-wrap items-center gap-3 rounded-2xl bg-[#1F1814]/90 backdrop-blur-md border border-[#D4A853]/45 px-4 py-3 shadow-xl shadow-black/40"
+          >
+            <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#FAF5EC]">
+              <Clock className="w-4 h-4 text-[#D4A853] shrink-0" />
+              <span>Wed – Mon: 11:00 AM – 9:00 PM</span>
+            </div>
+            <span className="hidden sm:inline text-[#FAF5EC]/25">•</span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600/20 border border-red-500/60 text-red-300 text-xs font-bold uppercase tracking-wider">
+              <span className="w-2 h-2 rounded-full bg-red-400 animate-pulse" />
+              Tuesday Closed
+            </span>
+          </motion.div>
 
           {/* 3 Primary CTA Buttons */}
           <motion.div
